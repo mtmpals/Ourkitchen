@@ -284,31 +284,45 @@
               <span>🛒</span>
               <span>قائمة الطلبات</span>
             </h2>
-            <p class="text-xs text-stone-500 mt-0.5">أضف ما يلزم شراؤه — اضغط «تم الشراء» ليختفي فوراً</p>
+            <p class="text-xs text-stone-500 mt-0.5">«تم الشراء» ينقل للمطبخ تلقائياً — «لم يتم» يحذفه دون إضافة</p>
           </div>
           <span id="shopping-total-badge" class="text-xs font-bold bg-brand-100 text-brand-700 px-3 py-1 rounded-full">0 طلب</span>
         </div>
 
-        <form id="add-shopping-form" class="flex flex-col sm:flex-row gap-2">
-          <input
-            id="shopping-name-input"
-            type="text"
-            placeholder="مثال: حليب، خبز، بندورة..."
-            class="flex-1 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-sm text-stone-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-            required
-          />
-          <input
-            id="shopping-qty-input"
-            type="text"
-            placeholder="الكمية (اختياري)"
-            class="sm:w-28 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-          />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-brand-600 text-white text-xs sm:text-sm font-bold transition active:scale-95 shrink-0">
-            + أضف للطلبات
-          </button>
+        <form id="add-shopping-form" class="space-y-2.5 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/70">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="shopping-name-input"
+              type="text"
+              placeholder="مثال: حليب، خبز، بندورة..."
+              class="flex-1 rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              required
+            />
+            <select
+              id="shopping-category-select"
+              class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs sm:text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            >
+              <option value="خضروات وفواكه">🥦 خضروات وفواكه</option>
+              <option value="بروتين ولحوم">🥩 بروتين ولحوم</option>
+              <option value="ألبان وأجبان">🧀 ألبان وأجبان</option>
+              <option value="حبوب وبقوليات">🌾 حبوب وبقوليات</option>
+              <option value="بهارات ومؤن">🫙 بهارات ومؤن</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              id="shopping-qty-input"
+              type="text"
+              placeholder="الكمية (اختياري)"
+              class="flex-1 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-brand-600 text-white text-xs sm:text-sm font-bold transition active:scale-95 shrink-0">
+              + أضف للطلبات
+            </button>
+          </div>
         </form>
 
-        <div id="shopping-list" class="space-y-2 max-h-[280px] overflow-y-auto pr-0.5 pl-1"></div>
+        <div id="shopping-list" class="space-y-2 max-h-[300px] overflow-y-auto pr-0.5 pl-1"></div>
       </div>
     </section>
 
@@ -591,6 +605,7 @@
 
     const elShoppingForm = document.getElementById('add-shopping-form');
     const elShoppingName = document.getElementById('shopping-name-input');
+    const elShoppingCat = document.getElementById('shopping-category-select');
     const elShoppingQty = document.getElementById('shopping-qty-input');
     const elShoppingList = document.getElementById('shopping-list');
     const elShoppingBadge = document.getElementById('shopping-total-badge');
@@ -838,11 +853,17 @@
       return { matchPercent, matched, missing };
     }
 
-    function addIngredient(name, category, qty = '') {
+    function addIngredient(name, category, qty = '', options = {}) {
       const clean = String(name || '').trim();
       if (!clean) return;
-      if (pantry.some((i) => normalizeIngredient(i.name) === normalizeIngredient(clean))) {
-        showToast(`"${clean}" موجود بالفعل`, 'info');
+      const existingIdx = pantry.findIndex((i) => normalizeIngredient(i.name) === normalizeIngredient(clean));
+      if (existingIdx >= 0) {
+        if (options.updateQtyIfExists && qty) {
+          pantry[existingIdx] = { ...pantry[existingIdx], qty: String(qty).trim() };
+        }
+        if (!options.silentDuplicate) {
+          showToast(`"${clean}" موجود بالفعل`, 'info');
+        }
         return;
       }
       pantry.unshift({
@@ -851,9 +872,9 @@
         category: category || 'خضروات وفواكه',
         qty: String(qty || '').trim() || 'متوفر'
       });
-      renderAll();
-      syncKitchenToCloud();
-      showToast(`تمت إضافة "${clean}"`);
+      if (!options.deferRender) renderAll();
+      if (!options.deferSync) syncKitchenToCloud();
+      if (!options.silentAdd) showToast(`تمت إضافة "${clean}"`);
     }
 
     function removeIngredient(id) {
@@ -864,7 +885,7 @@
       if (target) showToast(`تمت إزالة "${target.name}"`, 'info');
     }
 
-    function addShoppingItem(name, qty = '') {
+    function addShoppingItem(name, qty = '', category = 'خضروات وفواكه') {
       const clean = String(name || '').trim();
       if (!clean) return;
       if (shoppingList.some((i) => normalizeIngredient(i.name) === normalizeIngredient(clean))) {
@@ -874,6 +895,7 @@
       shoppingList.unshift({
         id: 'shop-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
         name: clean,
+        category: category || 'خضروات وفواكه',
         qty: String(qty || '').trim() || 'حسب الحاجة'
       });
       renderShoppingList();
@@ -881,12 +903,26 @@
       showToast(`تمت إضافة "${clean}" للطلبات`);
     }
 
-    function markShoppingItemPurchased(id) {
+    function handleShoppingStatus(id, purchased) {
       const target = shoppingList.find((i) => i.id === id);
+      if (!target) return;
       shoppingList = shoppingList.filter((i) => i.id !== id);
-      renderShoppingList();
+
+      if (purchased) {
+        addIngredient(target.name, target.category || 'خضروات وفواكه', target.qty || 'متوفر', {
+          deferRender: true,
+          deferSync: true,
+          silentAdd: true,
+          silentDuplicate: true,
+          updateQtyIfExists: true
+        });
+        showToast(`تم شراء "${target.name}" وإضافته تلقائياً إلى المطبخ`);
+      } else {
+        showToast(`تم تسجيل "${target.name}" كـ «لم يتم» وحذفه من الطلبات`, 'info');
+      }
+
+      renderAll();
       syncKitchenToCloud();
-      if (target) showToast(`تم شراء "${target.name}" وإزالته`);
     }
 
     function renderQuickChips() {
@@ -948,17 +984,26 @@
         return;
       }
       elShoppingList.innerHTML = shoppingList.map((item) => `
-        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-amber-50/50 border border-amber-200/70 animate-fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-amber-50/50 border border-amber-200/70 animate-fade-in">
           <div class="min-w-0">
-            <p class="font-bold text-sm text-stone-800 truncate">${escapeHtml(item.name)}</p>
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="font-bold text-sm text-stone-800 truncate">${escapeHtml(item.name)}</p>
+              <span class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-amber-200 text-stone-600">${escapeHtml(item.category || 'خضروات وفواكه')}</span>
+            </div>
             <p class="text-xs text-stone-500">الكمية: ${escapeHtml(item.qty)}</p>
           </div>
-          <button type="button" data-buy-id="${escapeHtml(item.id)}" class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold shrink-0">✓ تم الشراء</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-bought-id="${escapeHtml(item.id)}" class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold transition active:scale-95">✓ تم الشراء</button>
+            <button type="button" data-not-bought-id="${escapeHtml(item.id)}" class="px-3 py-1.5 rounded-xl bg-white hover:bg-red-50 text-red-700 border border-red-200 text-xs font-bold transition active:scale-95">✕ لم يتم</button>
+          </div>
         </div>
       `).join('');
 
-      elShoppingList.querySelectorAll('button[data-buy-id]').forEach((btn) => {
-        btn.addEventListener('click', () => markShoppingItemPurchased(btn.dataset.buyId));
+      elShoppingList.querySelectorAll('button[data-bought-id]').forEach((btn) => {
+        btn.addEventListener('click', () => handleShoppingStatus(btn.dataset.boughtId, true));
+      });
+      elShoppingList.querySelectorAll('button[data-not-bought-id]').forEach((btn) => {
+        btn.addEventListener('click', () => handleShoppingStatus(btn.dataset.notBoughtId, false));
       });
     }
 
@@ -1002,7 +1047,7 @@
       document.getElementById('btn-modal-done').addEventListener('click', close);
       const btnShop = document.getElementById('btn-missing-to-shop');
       if (btnShop) btnShop.addEventListener('click', () => {
-        missing.forEach((m) => addShoppingItem(m, 'ناقص'));
+        missing.forEach((m) => addShoppingItem(m, 'ناقص', 'خضروات وفواكه'));
         close();
       });
     }
@@ -1068,7 +1113,7 @@
 
     elShoppingForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      addShoppingItem(elShoppingName.value, elShoppingQty.value);
+      addShoppingItem(elShoppingName.value, elShoppingQty.value, elShoppingCat.value);
       elShoppingName.value = '';
       elShoppingQty.value = '';
     });
