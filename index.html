@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -308,6 +308,23 @@
       </div>
     </section>
 
+    <!-- العمود الأيسر: اقتراح وتوليد الوجبات الذكية (7 أعمدة على الشاشات الكبيرة) -->
+    <section class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- لوحة التحكم بتوليد الوجبات -->
+      <div class="bg-white rounded-3xl border border-stone-200/80 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100 pb-4 mb-5">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-stone-900 flex items-center gap-2">
+              <span>✨</span>
+              <span>اقتراح وتحضير الوجبات</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
+              نطابق مكوناتك مع وصفات جاهزة أو نولّد لك وصفة مبتكرة بالذكاء الاصطناعي
+            </p>
+          </div>
+
+          <button
             id="btn-generate-ai-recipe"
             type="button"
             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-brand-600 to-amber-600 hover:from-brand-700 hover:to-amber-700 text-white text-sm font-bold shadow-md shadow-brand-500/20 transition active:scale-95 shrink-0"
