@@ -87,6 +87,16 @@
 
       <div class="flex items-center gap-2 sm:gap-3">
         <button
+          id="btn-switch-kitchen"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition active:scale-95"
+          title="تبديل أو تسجيل مطبخ"
+        >
+          <span>🏠</span>
+          <span class="hidden sm:inline">المطابخ</span>
+        </button>
+
+        <button
           id="btn-share-kitchen"
           type="button"
           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sage-100 hover:bg-sage-200 text-sage-700 border border-sage-200 transition active:scale-95"
@@ -119,112 +129,185 @@
     </div>
   </header>
 
+  <!-- شاشة تسجيل / دخول المطابخ (تظهر عند أول زيارة أو عند اختيار تبديل المطبخ) -->
+  <div
+    id="kitchen-auth-overlay"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/70 backdrop-blur-sm p-4 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-stone-200 p-6 sm:p-7 space-y-5 my-auto animate-fade-in">
+      <div class="flex items-start justify-between gap-3 border-b border-stone-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-500 to-amber-500 text-white flex items-center justify-center text-2xl">
+            🏠
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-stone-900">دخول وتسجيل المطابخ</h2>
+            <p class="text-xs text-stone-500 mt-0.5">أنشئ مطبخاً جديداً أو ادخل إلى مطبخ مشترك مع عائلتك</p>
+          </div>
+        </div>
+        <button
+          id="btn-close-auth-overlay"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center font-bold transition shrink-0"
+          aria-label="إغلاق"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- تبويب دخول / تسجيل -->
+      <div class="grid grid-cols-2 bg-stone-100 p-1 rounded-2xl gap-1">
+        <button
+          id="auth-tab-login"
+          type="button"
+          class="py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-900 shadow-xs transition"
+        >
+          دخول مطبخ موجود
+        </button>
+        <button
+          id="auth-tab-register"
+          type="button"
+          class="py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition"
+        >
+          تسجيل مطبخ جديد
+        </button>
+      </div>
+
+      <!-- نموذج الدخول -->
+      <form id="kitchen-login-form" class="space-y-3">
+        <div>
+          <label for="login-kitchen-code" class="block text-xs font-bold text-stone-700 mb-1">رمز المطبخ</label>
+          <input
+            id="login-kitchen-code"
+            type="text"
+            required
+            placeholder="مثال: KITCHEN-A9B2C4"
+            class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm font-mono uppercase text-stone-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+        </div>
+        <div>
+          <label for="login-kitchen-pin" class="block text-xs font-bold text-stone-700 mb-1">رمز المرور / كلمة سر المطبخ (اختياري للمطابخ العامة)</label>
+          <input
+            id="login-kitchen-pin"
+            type="password"
+            placeholder="أدخل كلمة سر المطبخ إن وُجدت"
+            class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm transition active:scale-95"
+        >
+          دخول إلى المطبخ
+        </button>
+      </form>
+
+      <!-- نموذج تسجيل مطبخ جديد -->
+      <form id="kitchen-register-form" class="space-y-3 hidden">
+        <div>
+          <label for="register-kitchen-name" class="block text-xs font-bold text-stone-700 mb-1">اسم المطبخ</label>
+          <input
+            id="register-kitchen-name"
+            type="text"
+            required
+            placeholder="مثال: مطبخ البيت، مطبخ العائلة..."
+            class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-600"
+          />
+        </div>
+        <div>
+          <label for="register-kitchen-pin" class="block text-xs font-bold text-stone-700 mb-1">كلمة سر للمطبخ (اختياري لحمايته)</label>
+          <input
+            id="register-kitchen-pin"
+            type="password"
+            placeholder="4 أرقام أو أحرف مثلاً: 1234"
+            class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-sage-600"
+          />
+        </div>
+        <button
+          type="submit"
+          class="w-full py-2.5 rounded-xl bg-sage-700 hover:bg-sage-800 text-white text-sm font-bold shadow-sm transition active:scale-95"
+        >
+          + إنشاء وتسجيل المطبخ
+        </button>
+      </form>
+
+      <!-- المطابخ المحفوظة على هذا الجهاز للتبديل السريع -->
+      <div class="pt-3 border-t border-stone-100 space-y-2">
+        <p class="text-xs font-bold text-stone-600">المطابخ المسجلة على هذا الجهاز:</p>
+        <div id="saved-kitchens-list" class="flex flex-wrap gap-2 max-h-28 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- شريط التنبيهات -->
   <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- المحتوى الرئيسي -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <!-- العمود الأيمن: إدارة محتويات المطبخ -->
-    <section class="lg:col-span-5 bg-white rounded-3xl border border-stone-200/80 shadow-sm p-5 sm:p-6 flex flex-col gap-5">
-      <div class="flex items-center justify-between border-b border-stone-100 pb-4">
-        <div>
-          <h2 class="text-lg font-bold text-stone-900 flex items-center gap-2">
-            <span>🧺</span>
-            <span>محتويات مطبخي</span>
-          </h2>
-          <p class="text-xs text-stone-500 mt-0.5">أضف أو احذف المكونات المتوفرة لديك لتحديث الوصفات</p>
+    <!-- العمود الأيمن: إدارة محتويات المطبخ + قائمة الطلبات -->
+    <section class="lg:col-span-5 flex flex-col gap-5">
+      <div class="bg-white rounded-3xl border border-stone-200/80 shadow-sm p-5 sm:p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-stone-900 flex items-center gap-2">
+              <span>🧺</span>
+              <span id="active-kitchen-title">محتويات مطبخي</span>
+            </h2>
+            <p class="text-xs text-stone-500 mt-0.5">أضف أو احذف المكونات المتوفرة لديك لتحديث الوصفات</p>
+          </div>
+          <span id="pantry-total-badge" class="text-xs font-bold bg-sage-100 text-sage-700 px-3 py-1 rounded-full">
+            0 مكون
+          </span>
         </div>
-        <span id="pantry-total-badge" class="text-xs font-bold bg-sage-100 text-sage-700 px-3 py-1 rounded-full">
-          0 مكون
-        </span>
+
+        <!-- قائمة المكونات المتوفرة -->
+        <div id="pantry-list" class="space-y-2 max-h-[380px] overflow-y-auto pr-0.5 pl-1"></div>
       </div>
 
-      <!-- نموذج إضافة مكون جديد -->
-      <form id="add-ingredient-form" class="space-y-3 bg-stone-50/80 p-3.5 rounded-2xl border border-stone-200/70">
-        <div class="flex flex-col sm:flex-row gap-2.5">
+      <!-- قائمة الطلبات المشتركة (المشتريات اللازمة للمطبخ) -->
+      <div class="bg-white rounded-3xl border border-stone-200/80 shadow-sm p-5 sm:p-6 flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3.5">
+          <div>
+            <h2 class="text-lg font-bold text-stone-900 flex items-center gap-2">
+              <span>🛒</span>
+              <span>قائمة الطلبات</span>
+            </h2>
+            <p class="text-xs text-stone-500 mt-0.5">أضف ما يلزم شراؤه — وعند شرائه اضغط «تم الشراء» ليختفي فوراً</p>
+          </div>
+          <span id="shopping-total-badge" class="text-xs font-bold bg-brand-100 text-brand-700 px-3 py-1 rounded-full">
+            0 طلب
+          </span>
+        </div>
+
+        <form id="add-shopping-form" class="flex flex-col sm:flex-row gap-2">
           <input
-            id="ingredient-name-input"
+            id="shopping-name-input"
             type="text"
-            placeholder="مثال: بطاطا، دجاج، عدس، جبنة..."
-            class="flex-1 rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
+            placeholder="مثال: حليب، خبز، بندورة، منظف..."
+            class="flex-1 rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2 text-sm text-stone-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
             required
           />
-          <select
-            id="ingredient-category-select"
-            class="rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition"
-          >
-            <option value="خضروات وفواكه">🥦 خضروات وفواكه</option>
-            <option value="بروتين ولحوم">🥩 بروتين ولحوم</option>
-            <option value="ألبان وأجبان">🧀 ألبان وأجبان</option>
-            <option value="حبوب وبقوليات">🌾 حبوب وبقوليات</option>
-            <option value="بهارات ومؤن">🫙 بهارات ومؤن</option>
-          </select>
-        </div>
-        <div class="flex items-center justify-between gap-2">
           <input
-            id="ingredient-qty-input"
+            id="shopping-qty-input"
             type="text"
-            placeholder="الكمية (اختياري، مثل: 3 حبات أو نصف كيلو)"
-            class="flex-1 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs text-stone-700 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+            placeholder="الكمية (اختياري)"
+            class="sm:w-28 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
           <button
             type="submit"
-            class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95 shrink-0"
+            class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-brand-600 text-white text-xs sm:text-sm font-bold transition active:scale-95 shrink-0"
           >
-            + إضافة للمطبخ
+            + أضف للطلبات
           </button>
-        </div>
-      </form>
+        </form>
 
-      <!-- إضافة سريعة لمكونات شائعة -->
-      <div>
-        <p class="text-xs font-semibold text-stone-500 mb-2">إضافة سريعة لمكونات شائعة:</p>
-        <div id="quick-add-chips" class="flex flex-wrap gap-1.5"></div>
+        <div id="shopping-list" class="space-y-2 max-h-[300px] overflow-y-auto pr-0.5 pl-1"></div>
       </div>
-
-      <!-- فلاتر التصنيف والبحث في المطبخ -->
-      <div class="flex flex-col sm:flex-row gap-2">
-        <input
-          id="pantry-search-input"
-          type="text"
-          placeholder="ابحث ضمن مكونات مطبخك..."
-          class="flex-1 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs sm:text-sm text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-        />
-        <select
-          id="pantry-filter-category"
-          class="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs sm:text-sm text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
-        >
-          <option value="الكل">كل التصنيفات</option>
-          <option value="خضروات وفواكه">خضروات وفواكه</option>
-          <option value="بروتين ولحوم">بروتين ولحوم</option>
-          <option value="ألبان وأجبان">ألبان وأجبان</option>
-          <option value="حبوب وبقوليات">حبوب وبقوليات</option>
-          <option value="بهارات ومؤن">بهارات ومؤن</option>
-        </select>
-      </div>
-
-      <!-- قائمة المكونات المتوفرة -->
-      <div id="pantry-list" class="space-y-2 max-h-[420px] overflow-y-auto pr-0.5 pl-1"></div>
     </section>
 
-    <!-- العمود الأيسر: اقتراح وتوليد الوجبات الذكية -->
-    <section class="lg:col-span-7 flex flex-col gap-5">
-
-      <!-- لوحة التحكم بتوليد الوجبات -->
-      <div class="bg-white rounded-3xl border border-stone-200/80 shadow-sm p-5 sm:p-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100 pb-4 mb-5">
-          <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-stone-900 flex items-center gap-2">
-              <span>✨</span>
-              <span>اقتراح وتحضير الوجبات</span>
-            </h2>
-            <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
-              نطابق مكوناتك مع وصفات جاهزة أو نولّد لك وصفة مبتكرة بالذكاء الاصطناعي
-            </p>
-          </div>
-
-          <button
             id="btn-generate-ai-recipe"
             type="button"
             class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-brand-600 to-amber-600 hover:from-brand-700 hover:to-amber-700 text-white text-sm font-bold shadow-md shadow-brand-500/20 transition active:scale-95 shrink-0"
@@ -437,7 +520,8 @@
 
     const STORAGE_KEYS = {
       KITCHEN_CODE: 'smart_kitchen_shared_code_v1',
-      SAVED: 'smart_kitchen_saved_recipes_v1'
+      SAVED: 'smart_kitchen_saved_recipes_v1',
+      KNOWN_KITCHENS: 'smart_kitchen_known_rooms_v1'
     };
 
     const DEFAULT_PANTRY = [
@@ -561,6 +645,8 @@
     ];
 
     let pantry = [...DEFAULT_PANTRY];
+    let shoppingList = [];
+    let kitchenMeta = { name: 'مطبخي', pinHash: '' };
     let savedRecipes = loadSavedRecipes();
     let activeTab = 'matched';
     let latestAiRecipe = null;
@@ -604,47 +690,91 @@
     const elSyncStatusDot = document.getElementById('sync-status-dot');
     const elFooterSyncCaption = document.getElementById('footer-sync-caption');
 
-    function generateKitchenCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 6; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length));
+    // عناصر قائمة الطلبات وواجهة تسجيل المطابخ
+    const elShoppingForm = document.getElementById('add-shopping-form');
+    const elShoppingName = document.getElementById('shopping-name-input');
+    const elShoppingQty = document.getElementById('shopping-qty-input');
+    const elShoppingList = document.getElementById('shopping-list');
+    const elShoppingBadge = document.getElementById('shopping-total-badge');
+    const elActiveKitchenTitle = document.getElementById('active-kitchen-title');
+    const elBtnSwitchKitchen = document.getElementById('btn-switch-kitchen');
+    const elAuthOverlay = document.getElementById('kitchen-auth-overlay');
+    const elBtnCloseAuthOverlay = document.getElementById('btn-close-auth-overlay');
+    const elAuthTabLogin = document.getElementById('auth-tab-login');
+    const elAuthTabRegister = document.getElementById('auth-tab-register');
+    const elLoginForm = document.getElementById('kitchen-login-form');
+    const elRegisterForm = document.getElementById('kitchen-register-form');
+    const elSavedKitchensList = document.getElementById('saved-kitchens-list');
+
+    function simpleHashPin(pin) {
+      const clean = String(pin || '').trim();
+      if (!clean) return '';
+      let hash = 0;
+      for (let i = 0; i < clean.length; i++) {
+        hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
       }
-      return `KITCHEN-${code}`;
+      return String(hash);
     }
 
-    function loadOrCreateKitchenCode() {
+    function loadKnownKitchens() {
       try {
-        const params = new URLSearchParams(window.location.search);
-        const fromUrl = params.get('kitchen');
-        if (fromUrl && fromUrl.trim()) {
-          const clean = fromUrl.trim().toUpperCase();
-          localStorage.setItem(STORAGE_KEYS.KITCHEN_CODE, clean);
-          return clean;
-        }
-        const saved = localStorage.getItem(STORAGE_KEYS.KITCHEN_CODE);
-        if (saved && saved.trim()) return saved.trim().toUpperCase();
-        const fresh = generateKitchenCode();
-        localStorage.setItem(STORAGE_KEYS.KITCHEN_CODE, fresh);
-        return fresh;
+        const raw = localStorage.getItem(STORAGE_KEYS.KNOWN_KITCHENS);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
       } catch (err) {
-        return generateKitchenCode();
+        return [];
       }
     }
 
-    function persistKitchenCode(code) {
-      kitchenCode = code.trim().toUpperCase();
+    function rememberKnownKitchen(code, name) {
+      const cleanCode = String(code || '').trim().toUpperCase();
+      if (!cleanCode) return;
+      const list = loadKnownKitchens().filter((k) => k.code !== cleanCode);
+      list.unshift({ code: cleanCode, name: name || cleanCode, lastUsed: Date.now() });
       try {
-        localStorage.setItem(STORAGE_KEYS.KITCHEN_CODE, kitchenCode);
+        localStorage.setItem(STORAGE_KEYS.KNOWN_KITCHENS, JSON.stringify(list.slice(0, 10)));
       } catch (err) {}
-      updateShareUI();
+      renderSavedKitchensList();
+    }
+
+    function renderSavedKitchensList() {
+      const list = loadKnownKitchens();
+      if (list.length === 0) {
+        elSavedKitchensList.innerHTML = `<span class="text-xs text-stone-400">لا توجد مطابخ محفوظة بعد</span>`;
+        return;
+      }
+      elSavedKitchensList.innerHTML = list
+        .map(
+          (k) => `
+          <button
+            type="button"
+            data-known-code="${escapeHtml(k.code)}"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              k.code === kitchenCode
+                ? 'bg-sage-100 border-sage-300 text-sage-800'
+                : 'bg-stone-50 hover:bg-brand-50 border-stone-200 text-stone-700'
+            }"
+          >
+            ${escapeHtml(k.name)} <span class="font-mono text-[10px] opacity-75">(${escapeHtml(k.code)})</span>
+          </button>
+        `
+        )
+        .join('');
+
+      elSavedKitchensList.querySelectorAll('button[data-known-code]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById('login-kitchen-code').value = btn.dataset.knownCode;
+          elAuthTabLogin.click();
+        });
+      });
     }
 
     function updateShareUI() {
       elKitchenCodePill.textContent = kitchenCode;
       elKitchenCodePill.classList.remove('hidden');
       elCurrentKitchenCodeDisplay.value = kitchenCode;
-      elFooterSyncCaption.textContent = `مطبخ مشترك نشط: ${kitchenCode}`;
+      elActiveKitchenTitle.textContent = kitchenMeta.name ? `مطبخ ${kitchenMeta.name}` : 'محتويات مطبخي';
+      elFooterSyncCaption.textContent = `مطبخ نشط: ${kitchenMeta.name || kitchenCode} (${kitchenCode})`;
       if (currentUserId) {
         elFullUserIdDisplay.textContent = currentUserId;
       }
@@ -652,15 +782,7 @@
 
     function setSyncStatus(text, state = 'connected') {
       elSyncStatusText.textContent = text;
-      elSyncStatusDot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${
-        state === 'connected' ? 'bg-sage-600' : state === 'error' ? 'bg-red-500' : 'bg-amber-400'
-      }`;
-    }
-
-    function getKitchenDocRef() {
-      return doc(db, 'shared_kitchens', kitchenCode);
-    }
-
+    // مزامنة المكونات وقائمة الطلبات إلى قاعدة البيانات المشتركة
     async function syncPantryToCloud() {
       if (!isCloudReady || !currentUserId || !db) return;
       try {
@@ -668,7 +790,10 @@
           getKitchenDocRef(),
           {
             kitchenCode,
+            name: kitchenMeta.name || kitchenCode,
+            pinHash: kitchenMeta.pinHash || '',
             ingredients: pantry,
+            shoppingList,
             updatedAt: Date.now(),
             updatedBy: currentUserId
           },
@@ -679,6 +804,7 @@
       }
     }
 
+    // الاستماع الفوري لأي تعديل يطرأ على المطبخ أو قائمة الطلبات
     function subscribeToKitchenRoom() {
       if (!isCloudReady || !currentUserId || !db) return;
 
@@ -688,7 +814,7 @@
       }
 
       const kitchenRef = getKitchenDocRef();
-      setSyncStatus(`متصل ومزامَن مع رمز المطبخ: ${kitchenCode}`, 'connected');
+      setSyncStatus(`متصل ومزامَن مع: ${kitchenMeta.name || kitchenCode}`, 'connected');
 
       unsubscribeKitchen = onSnapshot(
         kitchenRef,
@@ -696,17 +822,21 @@
           if (!currentUserId) return;
           if (snap.exists()) {
             const data = snap.data();
-            if (Array.isArray(data.ingredients)) {
-              pantry = data.ingredients;
-              renderQuickChips();
-              renderPantryList();
-              renderRecipes();
-            }
+            if (Array.isArray(data.ingredients)) pantry = data.ingredients;
+            if (Array.isArray(data.shoppingList)) shoppingList = data.shoppingList;
+            if (data.name) kitchenMeta.name = data.name;
+            if (typeof data.pinHash === 'string') kitchenMeta.pinHash = data.pinHash;
+            rememberKnownKitchen(kitchenCode, kitchenMeta.name);
+            updateShareUI();
+            renderAll();
           } else {
             try {
               await setDoc(kitchenRef, {
                 kitchenCode,
+                name: kitchenMeta.name || kitchenCode,
+                pinHash: kitchenMeta.pinHash || '',
                 ingredients: DEFAULT_PANTRY,
+                shoppingList: [],
                 createdAt: Date.now(),
                 updatedAt: Date.now(),
                 updatedBy: currentUserId
@@ -855,56 +985,75 @@
       }
     }
 
-    function toggleSaveRecipe(recipe) {
-      if (!recipe || !recipe.id) return;
-      const idx = savedRecipes.findIndex((r) => r.id === recipe.id);
-      if (idx >= 0) {
-        savedRecipes.splice(idx, 1);
-        saveRecipesToStorage();
-        renderAll();
-        showToast(`تمت إزالة "${recipe.title}" من المحفوظات`, 'info');
-      } else {
-        savedRecipes.unshift({ ...recipe, savedAt: Date.now() });
-        saveRecipesToStorage();
-        renderAll();
-        showToast(`تم حفظ "${recipe.title}" في قائمة المحفوظات`);
+    // إدارة قائمة الطلبات المشتركة
+    function addShoppingItem(name, qty = '') {
+      const cleanName = String(name || '').trim();
+      if (!cleanName) return;
+
+      const exists = shoppingList.some(
+        (item) => normalizeIngredient(item.name) === normalizeIngredient(cleanName)
+      );
+      if (exists) {
+        showToast(`"${cleanName}" موجود بالفعل في قائمة الطلبات`, 'info');
+        return;
+      }
+
+      shoppingList.unshift({
+        id: 'shop-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name: cleanName,
+        qty: String(qty || '').trim() || 'حسب الحاجة',
+        addedAt: Date.now()
+      });
+      renderShoppingList();
+      syncPantryToCloud();
+      showToast(`تمت إضافة "${cleanName}" إلى قائمة الطلبات`);
+    }
+
+    function markShoppingItemPurchased(id) {
+      const target = shoppingList.find((item) => item.id === id);
+      shoppingList = shoppingList.filter((item) => item.id !== id);
+      renderShoppingList();
+      syncPantryToCloud();
+      if (target) {
+        showToast(`تم شراء "${target.name}" وإزالته من القائمة`);
       }
     }
 
-    function isRecipeSaved(id) {
-      return savedRecipes.some((r) => r.id === id);
-    }
-
-    function renderQuickChips() {
-      elQuickChips.innerHTML = QUICK_SUGGESTIONS.map((sug) => {
-        const alreadyIn = pantry.some(
-          (item) => normalizeIngredient(item.name) === normalizeIngredient(sug.name)
-        );
-        return `
-          <button
-            type="button"
-            data-quick-name="${escapeHtml(sug.name)}"
-            data-quick-cat="${escapeHtml(sug.category)}"
-            data-quick-qty="${escapeHtml(sug.qty)}"
-            class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${
-              alreadyIn
-                ? 'bg-sage-50 border-sage-200 text-sage-700 opacity-75'
-                : 'bg-stone-50 hover:bg-brand-50 border-stone-200 hover:border-brand-300 text-stone-700 hover:text-brand-700'
-            }"
-          >
-            ${alreadyIn ? '✓ ' : '+ '}${escapeHtml(sug.name)}
-          </button>
+    function renderShoppingList() {
+      elShoppingBadge.textContent = `${shoppingList.length} ${shoppingList.length === 1 ? 'طلب' : 'طلبات'}`;
+      if (shoppingList.length === 0) {
+        elShoppingList.innerHTML = `
+          <div class="text-center py-6 px-4 rounded-2xl bg-stone-50 border border-dashed border-stone-200">
+            <p class="text-2xl mb-1">🛍️</p>
+            <p class="text-xs sm:text-sm font-semibold text-stone-700">قائمة الطلبات فارغة حالياً</p>
+            <p class="text-[11px] text-stone-500 mt-0.5">أضف أي غرض يلزم شراؤه للمطبخ</p>
+          </div>
         `;
-      }).join('');
+        return;
+      }
 
-      elQuickChips.querySelectorAll('button[data-quick-name]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          addIngredient(
-            btn.dataset.quickName,
-            btn.dataset.quickCat,
-            btn.dataset.quickQty
-          );
-        });
+      elShoppingList.innerHTML = shoppingList
+        .map(
+          (item) => `
+          <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-amber-50/50 border border-amber-200/70 animate-fade-in">
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-sm text-stone-800 truncate">${escapeHtml(item.name)}</p>
+              <p class="text-xs text-stone-500">الكمية: ${escapeHtml(item.qty)}</p>
+            </div>
+            <button
+              type="button"
+              data-buy-id="${escapeHtml(item.id)}"
+              class="px-3 py-1.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-bold transition active:scale-95 shrink-0"
+            >
+              ✓ تم الشراء
+            </button>
+          </div>
+        `
+        )
+        .join('');
+
+      elShoppingList.querySelectorAll('button[data-buy-id]').forEach((btn) => {
+        btn.addEventListener('click', () => markShoppingItemPurchased(btn.dataset.buyId));
       });
     }
 
@@ -1404,15 +1553,118 @@
     function renderAll() {
       renderQuickChips();
       renderPantryList();
+      renderShoppingList();
       renderRecipes();
     }
 
-    elIngredientForm.addEventListener('submit', (e) => {
+    // أحداث قائمة الطلبات وواجهة تسجيل المطابخ
+    elShoppingForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      addIngredient(elIngredientName.value, elIngredientCat.value, elIngredientQty.value);
-      elIngredientName.value = '';
-      elIngredientQty.value = '';
-      elIngredientName.focus();
+      addShoppingItem(elShoppingName.value, elShoppingQty.value);
+      elShoppingName.value = '';
+      elShoppingQty.value = '';
+      elShoppingName.focus();
+    });
+
+    function openAuthOverlay() {
+      renderSavedKitchensList();
+      elAuthOverlay.classList.remove('hidden');
+      elAuthOverlay.classList.add('flex');
+    }
+
+    function closeAuthOverlay() {
+      elAuthOverlay.classList.add('hidden');
+      elAuthOverlay.classList.remove('flex');
+    }
+
+    elBtnSwitchKitchen.addEventListener('click', openAuthOverlay);
+    elBtnCloseAuthOverlay.addEventListener('click', closeAuthOverlay);
+    elAuthOverlay.addEventListener('click', (e) => {
+      if (e.target === elAuthOverlay) closeAuthOverlay();
+    });
+
+    elAuthTabLogin.addEventListener('click', () => {
+      elAuthTabLogin.className = 'py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-900 shadow-xs transition';
+      elAuthTabRegister.className = 'py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition';
+      elLoginForm.classList.remove('hidden');
+      elRegisterForm.classList.add('hidden');
+    });
+
+    elAuthTabRegister.addEventListener('click', () => {
+      elAuthTabRegister.className = 'py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-900 shadow-xs transition';
+      elAuthTabLogin.className = 'py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition';
+      elRegisterForm.classList.remove('hidden');
+      elLoginForm.classList.add('hidden');
+    });
+
+    elLoginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const targetCode = document.getElementById('login-kitchen-code').value.trim().toUpperCase();
+      const pinHash = simpleHashPin(document.getElementById('login-kitchen-pin').value);
+      if (!targetCode) return;
+
+      if (isCloudReady && currentUserId) {
+        const ref = doc(db, 'shared_kitchens', targetCode);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.pinHash && data.pinHash !== pinHash) {
+            showToast('كلمة سر المطبخ غير صحيحة', 'error');
+            return;
+          }
+          kitchenMeta = { name: data.name || targetCode, pinHash: data.pinHash || '' };
+          pantry = Array.isArray(data.ingredients) ? data.ingredients : [...DEFAULT_PANTRY];
+          shoppingList = Array.isArray(data.shoppingList) ? data.shoppingList : [];
+        } else {
+          kitchenMeta = { name: targetCode, pinHash };
+          pantry = [...DEFAULT_PANTRY];
+          shoppingList = [];
+        }
+        persistKitchenCode(targetCode);
+        rememberKnownKitchen(targetCode, kitchenMeta.name);
+        subscribeToKitchenRoom();
+      } else {
+        persistKitchenCode(targetCode);
+      }
+
+      document.getElementById('login-kitchen-pin').value = '';
+      renderAll();
+      closeAuthOverlay();
+      showToast(`تم الدخول إلى مطبخ ${kitchenMeta.name || targetCode}`);
+    });
+
+    elRegisterForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('register-kitchen-name').value.trim();
+      const pinHash = simpleHashPin(document.getElementById('register-kitchen-pin').value);
+      if (!name) return;
+
+      const freshCode = generateKitchenCode();
+      kitchenMeta = { name, pinHash };
+      pantry = [...DEFAULT_PANTRY];
+      shoppingList = [];
+      persistKitchenCode(freshCode);
+      rememberKnownKitchen(freshCode, name);
+
+      if (isCloudReady && currentUserId) {
+        await setDoc(getKitchenDocRef(), {
+          kitchenCode: freshCode,
+          name,
+          pinHash,
+          ingredients: pantry,
+          shoppingList,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          updatedBy: currentUserId
+        });
+        subscribeToKitchenRoom();
+      }
+
+      document.getElementById('register-kitchen-name').value = '';
+      document.getElementById('register-kitchen-pin').value = '';
+      renderAll();
+      closeAuthOverlay();
+      showToast(`تم تسجيل مطبخ "${name}" برمز ${freshCode}`);
     });
 
     elPantrySearch.addEventListener('input', renderPantryList);
